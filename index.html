@@ -5,22 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Bentley's Quest — Monster Tactics &amp; Rival Battle</title>
+  <title>Bentley's Snowy Quest — Mountain Climb &amp; Rival Battle</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #273449;
-      --border: #475569;
+      --bg: #0b162c;
+      --panel: #13223d;
+      --panel-2: #1c3154;
+      --border: #4b6b94;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #b6cbe3;
       --accent: #38bdf8;
       --gold: #fbbf24;
       --green: #22c55e;
       --red: #ef4444;
       --purple: #a855f7;
-      --xbox: #107c10;
-      --xbox-light: #22c55e;
     }
 
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -29,13 +27,32 @@
     body {
       margin: 0;
       min-height: 100dvh;
-      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      background: radial-gradient(circle at top, #1d3557 0%, #091124 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       padding: max(10px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom)) 10px;
+      overflow-x: hidden;
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) translateX(18px); }
     }
 
     #app {
@@ -48,11 +65,11 @@
       overflow: hidden;
       position: relative;
       margin: auto 0;
+      z-index: 10;
     }
 
-    /* Top HUD */
     header {
-      background: #0b1120;
+      background: #091326;
       padding: 10px 14px;
       display: flex;
       justify-content: space-between;
@@ -67,9 +84,9 @@
       align-items: center;
       gap: 6px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       letter-spacing: 0.4px;
-      color: var(--gold);
+      color: #e0f2fe;
     }
 
     .hud-stats {
@@ -77,14 +94,14 @@
       gap: 6px;
       align-items: center;
       flex-wrap: wrap;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       width: 100%;
     }
 
     .pill {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
       display: flex;
       align-items: center;
@@ -99,24 +116,22 @@
       border-radius: 8px;
       padding: 4px 8px;
       cursor: pointer;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       margin-left: auto;
     }
-    .btn-icon:hover { background: #334155; }
 
-    /* Main Content */
     main {
       padding: 14px;
-      min-height: 480px;
+      min-height: 520px;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      gap: 14px;
+      gap: 12px;
     }
 
     .screen { display: none; animation: fadeIn 0.25s ease; }
-    .screen.active { display: flex; flex-direction: column; gap: 18px; }
+    .screen.active { display: flex; flex-direction: column; gap: 12px; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
@@ -124,19 +139,17 @@
     }
 
     h1, h2, h3 { margin: 0; }
-    p { margin: 0; line-height: 1.5; }
+    p { margin: 0; line-height: 1.45; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; }
 
-    .subtitle { color: var(--muted); font-size: 0.98rem; }
-
-    /* Buttons */
     .btn {
       background: linear-gradient(180deg, #3b82f6, #2563eb);
       color: white;
       border: none;
       border-bottom: 4px solid #1d4ed8;
       border-radius: 12px;
-      padding: 12px 20px;
-      font-size: 1rem;
+      padding: 11px 18px;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.08s, filter 0.15s;
@@ -145,24 +158,14 @@
       justify-content: center;
       gap: 8px;
     }
-    .btn:hover:not(:disabled) { filter: brightness(1.1); }
     .btn:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
     .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); border-bottom-color: #b45309; color: #0f172a; }
     .btn-green { background: linear-gradient(180deg, #22c55e, #16a34a); border-bottom-color: #15803d; }
     .btn-red { background: linear-gradient(180deg, #ef4444, #dc2626); border-bottom-color: #b91c1c; }
-    .btn-purple { background: linear-gradient(180deg, #a855f7, #9333ea); border-bottom-color: #7e22ce; }
     .btn-slate { background: linear-gradient(180deg, #475569, #334155); border-bottom-color: #1e293b; }
 
-    /* Cards & Grids */
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .grid-2 {
+    .grid-3, .grid-2 {
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
@@ -176,16 +179,15 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: transform 0.15s, border-color 0.15s;
     }
     .card.clickable { cursor: pointer; }
-    .card.clickable:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card.clickable:hover { border-color: var(--accent); }
 
     .type-badge {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -199,10 +201,9 @@
     .type-ground { background: #a16207; color: #fff; }
     .type-normal { background: #64748b; color: #fff; }
 
-    /* Monster SVG stage */
     .sprite-box {
-      width: 78px;
-      height: 78px;
+      width: 74px;
+      height: 74px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -214,9 +215,8 @@
     .bob { animation: bob 2.2s ease-in-out infinite; }
     @keyframes bob {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-5px); }
     }
-
     .shake { animation: shake 0.35s ease; }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -224,81 +224,126 @@
       75% { transform: translateX(8px); }
     }
 
-    /* Town Map */
-    .quest-tracker {
-      background: #0f172a;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      padding: 14px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .mountain-map {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-radius: 16px;
+      border: 2px solid #7dd3fc;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0c1b3a 0%, #1d3b6b 40%, #2c5282 70%, #e2e8f0 100%);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.35);
     }
 
-    .quest-step {
+    .mountain-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 6px 10px;
+      color: #fff;
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.95rem;
-      color: var(--muted);
+      gap: 7px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5);
+      transition: transform 0.12s, border-color 0.15s;
+      z-index: 5;
+      max-width: 175px;
     }
+    .map-node:active { transform: translate(-50%, -50%) scale(0.96); }
+    .map-node.done { border-color: var(--green); }
+    .map-node.boss { border-color: #ef4444; background: rgba(69, 10, 10, 0.92); }
+    .map-node .node-title { font-weight: 800; font-size: 0.78rem; line-height: 1.15; text-align: left; }
+    .map-node .node-sub { font-size: 0.66rem; color: #cbd5e1; text-align: left; }
+
+    .map-avatar {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      z-index: 8;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.7));
+      transition: left 0.5s ease, top 0.5s ease;
+    }
+
+    .quest-tracker {
+      background: #0b1426;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+    }
+    .quest-step { display: flex; align-items: center; gap: 7px; color: var(--muted); }
     .quest-step.done { color: var(--green); font-weight: 600; }
     .quest-step.ready { color: var(--gold); font-weight: 700; }
 
-    /* Battle Arena */
     .arena {
-      background: linear-gradient(180deg, #1e3a5f 0%, #172554 55%, #14532d 55%, #052e16 100%);
-      border: 2px solid var(--border);
+      background: linear-gradient(180deg, #0f294a 0%, #1e3a5f 52%, #cbd5e1 52%, #94a3b8 100%);
+      border: 2px solid #7dd3fc;
       border-radius: 14px;
-      padding: 12px;
+      padding: 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       position: relative;
     }
 
-    .combatant {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .combatant { display: flex; flex-direction: column; gap: 5px; }
     .combatant.enemy { align-items: flex-end; text-align: right; }
     .combatant.player { align-items: flex-start; text-align: left; }
 
     .stat-box {
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 7px 9px;
       width: 100%;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .hp-bar-bg {
       width: 100%;
-      height: 10px;
+      height: 9px;
       background: #0f172a;
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid #475569;
-      margin-top: 5px;
+      margin-top: 4px;
     }
-    .hp-bar-fill {
-      height: 100%;
-      background: var(--green);
-      transition: width 0.35s ease, background 0.35s ease;
+    .hp-bar-fill { height: 100%; background: var(--green); transition: width 0.35s ease, background 0.35s ease; }
+
+    .trainer-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      justify-content: center;
+      width: 100%;
     }
+    .mini-char { width: 42px; height: 42px; flex-shrink: 0; }
 
     .battle-log {
-      background: #0b1120;
+      background: #091124;
       border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
-      min-height: 58px;
-      max-height: 86px;
+      padding: 9px 12px;
+      min-height: 54px;
+      max-height: 82px;
       overflow-y: auto;
-      font-size: 0.88rem;
-      line-height: 1.4;
+      font-size: 0.86rem;
+      line-height: 1.38;
     }
 
     .moves-grid {
@@ -311,27 +356,79 @@
       background: var(--panel-2);
       border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       color: var(--text);
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 3px;
-      min-height: 56px;
-      transition: border-color 0.15s, transform 0.08s;
+      min-height: 54px;
     }
-    .move-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
     .move-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .move-btn .move-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.88rem; gap: 4px; }
-    .move-btn .move-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.25; }
+    .move-btn .move-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.85rem; gap: 4px; }
+    .move-btn .move-desc { font-size: 0.7rem; color: var(--muted); line-height: 1.2; }
 
-    /* In-game Modal */
+    .puzzle-box {
+      background: #0b1426;
+      border: 2px solid var(--purple);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .choice-list { display: flex; flex-direction: column; gap: 8px; }
+    .choice-btn {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .xbox-card {
+      background: linear-gradient(135deg, #0b5d0b 0%, #107c10 45%, #064e3b 100%);
+      border: 3px solid #4ade80;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(34, 197, 94, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .xbox-note {
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px dashed var(--gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--gold);
+      font-size: 1.08rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .code-box {
+      background: #090d16;
+      border: 2px solid #4ade80;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-align: center;
+      color: #86efac;
+    }
+
     .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(2, 6, 23, 0.84);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -342,205 +439,167 @@
       background: var(--panel);
       border: 2px solid var(--accent);
       border-radius: 16px;
-      padding: 20px;
-      max-width: 370px;
+      padding: 18px;
+      max-width: 360px;
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.7);
-    }
-
-    /* Puzzle styles */
-    .puzzle-box {
-      background: #0f172a;
-      border: 2px solid var(--purple);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .choice-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .choice-btn {
-      background: var(--panel-2);
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: var(--text);
-      text-align: left;
-      font-size: 0.98rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .choice-btn:hover { border-color: var(--accent); background: #334155; }
-
-    /* Xbox Gift Card Prize */
-    .xbox-card {
-      background: linear-gradient(135deg, #0b5d0b 0%, #107c10 45%, #064e3b 100%);
-      border: 3px solid #4ade80;
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(34, 197, 94, 0.35);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .xbox-note {
-      background: rgba(15, 23, 42, 0.9);
-      border: 2px dashed var(--gold);
-      border-radius: 12px;
-      padding: 14px 18px;
-      color: var(--gold);
-      font-size: 1.15rem;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 0.4px;
-    }
-
-    .code-box {
-      background: #090d16;
-      border: 2px solid #4ade80;
-      border-radius: 10px;
-      padding: 12px;
-      font-family: monospace;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-align: center;
-      color: #86efac;
     }
 
     @media (min-width: 700px) {
       #app { max-width: 760px; }
       .grid-3 { grid-template-columns: repeat(3, 1fr); }
       .grid-2 { grid-template-columns: repeat(2, 1fr); }
-      .sprite-box { width: 100px; height: 100px; }
+      .sprite-box { width: 92px; height: 92px; }
     }
   </style>
 </head>
 <body>
+  <div class="snow-layer" id="snow-layer"></div>
+
   <div id="app">
     <header>
-      <div class="brand">⚡ BENTLEY'S QUEST</div>
+      <div class="brand">❄️ BENTLEY'S SNOWY QUEST</div>
       <div class="hud-stats" id="hud" style="display:none;">
         <div class="pill" id="hud-mon">🐾 Starter</div>
         <div class="pill" id="hud-lvl">⭐ Lv. 5</div>
-        <div class="pill" id="hud-potions">🧪 Potions: 2</div>
+        <div class="pill" id="hud-potions">🧪 2</div>
         <div class="pill" id="hud-coins">🪙 20</div>
-        <button class="btn-icon" id="sound-toggle" title="Toggle Sound">🔊 SFX</button>
+        <button class="btn-icon" id="sound-toggle">🔊 SFX</button>
       </div>
     </header>
 
     <main>
-      <!-- SCREEN 1: INTRO -->
       <section id="screen-intro" class="screen active">
-        <div style="text-align:center; display:flex; flex-direction:column; gap:14px; align-items:center; padding: 12px 0;">
-          <div class="type-badge type-electric">POKÉ-TACTICS EDITION</div>
-          <h1 style="font-size:2.1rem; color:var(--gold);">Welcome, Bentley!</h1>
-          <p class="subtitle" style="max-width:600px;">
-            Your rival <strong>Jimmy</strong> thinks he's unbeatable. He's waiting at the Battle Stadium—and he's going to pick a monster that has a <strong>type advantage</strong> over yours!
+        <div style="text-align:center; display:flex; flex-direction:column; gap:12px; align-items:center; padding: 8px 0;">
+          <div style="display:flex; gap:18px; align-items:center; justify-content:center;">
+            <div style="text-align:center;">
+              <div style="width:74px; height:74px;" id="intro-bentley"></div>
+              <div style="font-size:0.75rem; font-weight:700; color:#7dd3fc;">Bentley</div>
+            </div>
+            <div style="font-size:1.3rem; font-weight:900; color:var(--gold);">VS</div>
+            <div style="text-align:center;">
+              <div style="width:74px; height:74px;" id="intro-jimmy"></div>
+              <div style="font-size:0.75rem; font-weight:700; color:#fca5a5;">Santa Jimmy</div>
+            </div>
+          </div>
+
+          <div class="type-badge type-ice">SNOWY MOUNTAIN ADVENTURE</div>
+          <h1 style="font-size:1.85rem; color:var(--gold);">Climb Frostpeak, Bentley!</h1>
+          <p class="subtitle">
+            Rival <strong>Jimmy</strong> (in his Santa suit!) is waiting at the snowy summit of <strong>Mount Frostpeak</strong>—and he'll pick a monster with a <strong>type advantage</strong> over yours.
           </p>
-          <p class="subtitle" style="max-width:600px;">
-            To beat him, you can't just button-mash. You'll need to <strong>train up</strong>, explore the <strong>Grand Library</strong> to discover a secret counter-move, and outsmart him in battle. Win the championship to unlock your <strong>Mystery Grand Prize</strong>!
+          <p class="subtitle">
+            Work your way up the mountain: train in the <strong>Snowy Tall Grass</strong>, solve the <strong>Frosty Library</strong> puzzle for a secret move, and pass the <strong>Snow Dojo</strong> to beat Jimmy and win your <strong>Grand Prize</strong>!
           </p>
-          <button class="btn btn-gold" id="btn-start" style="margin-top:10px; font-size:1.1rem; padding:14px 28px;">
-            Start Adventure ▶
+          <button class="btn btn-gold" id="btn-start" style="width:100%; padding:13px; font-size:1.05rem;">
+            Start Mountain Climb ▶
           </button>
         </div>
       </section>
 
-      <!-- SCREEN 2: STARTER SELECT -->
       <section id="screen-starter" class="screen">
         <div>
           <h2>Choose Your Starter Monster</h2>
-          <p class="subtitle">Pick your partner wisely. Remember: Rival Jimmy will choose the type that counters yours!</p>
+          <p class="subtitle">Pick your partner for the climb! Remember: Santa Jimmy will choose the type that counters yours.</p>
         </div>
         <div class="grid-3" id="starter-cards"></div>
       </section>
 
-      <!-- SCREEN 3: TOWN HUB -->
       <section id="screen-hub" class="screen">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <h2>Oakwood Town</h2>
-            <p class="subtitle" id="hub-greeting">What's the plan, Bentley?</p>
+            <h2 style="font-size:1.15rem;">🏔️ Mount Frostpeak Map</h2>
+            <p class="subtitle" id="hub-greeting" style="font-size:0.8rem;">Tap a stop to climb higher!</p>
           </div>
-          <button class="btn btn-slate" id="btn-inspect-mon" style="padding:8px 14px; font-size:0.9rem;">📋 View Stats &amp; Moves</button>
+          <button class="btn btn-slate" id="btn-inspect-mon" style="padding:7px 11px; font-size:0.78rem;">📋 Stats</button>
+        </div>
+
+        <div class="mountain-map">
+          <svg class="mountain-svg" viewBox="0 0 400 430" preserveAspectRatio="none">
+            <circle cx="45" cy="35" r="1.5" fill="#fff" opacity="0.8"/>
+            <circle cx="120" cy="22" r="2" fill="#fde047" opacity="0.9"/>
+            <circle cx="310" cy="30" r="1.5" fill="#fff" opacity="0.8"/>
+            <circle cx="360" cy="60" r="2" fill="#fff" opacity="0.7"/>
+            <polygon points="0,360 95,120 210,360" fill="#1e3a5f"/>
+            <polygon points="190,360 320,105 400,360" fill="#172e4d"/>
+            <polygon points="10,430 200,34 390,430" fill="#334e70"/>
+            <polygon points="200,34 148,136 175,125 200,145 228,124 252,136" fill="#f8fafc"/>
+            <path d="M 95,385 Q 250,350 285,305 Q 315,260 125,230 Q 65,205 275,155 Q 320,125 205,78"
+                  fill="none" stroke="#fde047" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" opacity="0.85"/>
+            <polygon points="38,370 52,330 66,370" fill="#14532d"/><polygon points="42,350 52,322 62,350" fill="#e2e8f0"/>
+            <polygon points="335,345 350,305 365,345" fill="#14532d"/><polygon points="340,325 350,298 360,325" fill="#e2e8f0"/>
+            <polygon points="48,270 60,238 72,270" fill="#166534"/>
+            <polygon points="325,215 338,185 351,215" fill="#166534"/>
+          </svg>
+
+          <div class="map-avatar bob" id="map-jimmy" style="left: 72%; top: 13%;"></div>
+          <div class="map-avatar" id="map-bentley" style="left: 16%; top: 88%;"></div>
+
+          <button class="map-node boss" id="loc-boss" style="left: 48%; top: 15%;">
+            <span style="font-size:1.1rem;">🎅</span>
+            <div>
+              <div class="node-title">Summit: Santa Jimmy</div>
+              <div class="node-sub">Lv.10 Boss Battle!</div>
+            </div>
+          </button>
+
+          <button class="map-node" id="loc-dojo" style="left: 68%; top: 35%;">
+            <span style="font-size:1.1rem;">🥋</span>
+            <div>
+              <div class="node-title">Snow Dojo &amp; Shop</div>
+              <div class="node-sub" id="dojo-sub">+20% Band &amp; Potions</div>
+            </div>
+          </button>
+
+          <button class="map-node" id="loc-library" style="left: 31%; top: 53%;">
+            <span style="font-size:1.1rem;">📚</span>
+            <div>
+              <div class="node-title">Frosty Library</div>
+              <div class="node-sub" id="lib-sub">Secret Move Puzzle</div>
+            </div>
+          </button>
+
+          <button class="map-node" id="loc-wild" style="left: 69%; top: 71%;">
+            <span style="font-size:1.1rem;">🌲</span>
+            <div>
+              <div class="node-title">Snowy Tall Grass</div>
+              <div class="node-sub">Train to Lv. 8+</div>
+            </div>
+          </button>
+
+          <button class="map-node done" id="loc-heal" style="left: 31%; top: 88%;">
+            <span style="font-size:1.1rem;">⛺</span>
+            <div>
+              <div class="node-title">Base Camp Cabin</div>
+              <div class="node-sub">Free Heal &amp; Tips</div>
+            </div>
+          </button>
         </div>
 
         <div class="quest-tracker" id="quest-tracker"></div>
-
-        <div class="grid-2">
-          <div class="card clickable" id="loc-wild">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>🌲 Wild Tall Grass</h3>
-              <span class="type-badge type-grass">TRAIN &amp; XP</span>
-            </div>
-            <p class="subtitle">Battle wild monsters to level up, boost HP/Attack, and earn Coins.</p>
-          </div>
-
-          <div class="card clickable" id="loc-library">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>📚 Grand Library</h3>
-              <span class="type-badge type-electric" id="lib-badge">PUZZLE</span>
-            </div>
-            <p class="subtitle">Research ancient move tomes. Solve the puzzle to teach your starter a secret counter-move!</p>
-          </div>
-
-          <div class="card clickable" id="loc-dojo">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>🥋 Tactical Dojo</h3>
-              <span class="type-badge type-normal" id="dojo-badge">CHALLENGE</span>
-            </div>
-            <p class="subtitle">Pass Master Kai's strategy quiz &amp; buy extra Potions for the boss fight.</p>
-          </div>
-
-          <div class="card clickable" id="loc-heal">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <h3>💖 Healing Center</h3>
-              <span class="type-badge type-water">FREE HEAL</span>
-            </div>
-            <p class="subtitle">Restore your monster's HP to 100% and get tips for beating Jimmy.</p>
-          </div>
-        </div>
-
-        <button class="btn btn-red" id="btn-challenge-rival" style="width:100%; padding:15px; font-size:1.1rem;">
-          ⚔️ Challenge Rival Jimmy (Boss Battle!)
-        </button>
       </section>
 
-      <!-- SCREEN 4: LIBRARY PUZZLE -->
       <section id="screen-library" class="screen">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>📚 The Grand Library</h2>
-          <button class="btn btn-slate" onclick="showHub()">⬅ Back to Town</button>
+          <h2>📚 Frosty Grand Library</h2>
+          <button class="btn btn-slate" onclick="showHub()">⬅ Map</button>
         </div>
         <div id="library-content"></div>
       </section>
 
-      <!-- SCREEN 5: DOJO / SHOP -->
       <section id="screen-dojo" class="screen">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2>🥋 Tactical Dojo &amp; Supply Shop</h2>
-          <button class="btn btn-slate" onclick="showHub()">⬅ Back to Town</button>
+          <h2>🥋 Snow Dojo &amp; Shop</h2>
+          <button class="btn btn-slate" onclick="showHub()">⬅ Map</button>
         </div>
         <div id="dojo-content"></div>
       </section>
 
-      <!-- SCREEN 6: BATTLE -->
       <section id="screen-battle" class="screen">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h2 id="battle-title">⚔️ Battle!</h2>
+          <h2 id="battle-title" style="font-size:1.05rem;">⚔️ Battle!</h2>
           <span class="type-badge type-normal" id="battle-tag">WILD</span>
         </div>
 
@@ -552,9 +611,12 @@
                 <span id="p-lvl">Lv. 5</span>
               </div>
               <div class="hp-bar-bg"><div class="hp-bar-fill" id="p-hp-bar"></div></div>
-              <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;" id="p-hp-text">HP: 40/40</div>
+              <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;" id="p-hp-text">HP: 40/40</div>
             </div>
-            <div class="sprite-box bob" id="p-sprite"></div>
+            <div class="trainer-row">
+              <div class="mini-char" id="p-trainer"></div>
+              <div class="sprite-box bob" id="p-sprite"></div>
+            </div>
           </div>
 
           <div class="combatant enemy">
@@ -564,62 +626,62 @@
                 <span id="e-lvl">Lv. 5</span>
               </div>
               <div class="hp-bar-bg"><div class="hp-bar-fill" id="e-hp-bar"></div></div>
-              <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;" id="e-hp-text">HP: 40/40</div>
+              <div style="font-size:0.75rem; color:var(--muted); margin-top:3px;" id="e-hp-text">HP: 40/40</div>
             </div>
-            <div class="sprite-box bob" id="e-sprite"></div>
+            <div class="trainer-row">
+              <div class="sprite-box bob" id="e-sprite"></div>
+              <div class="mini-char" id="e-trainer"></div>
+            </div>
           </div>
         </div>
 
-        <div class="battle-log" id="battle-log">A wild monster appeared!</div>
-
+        <div class="battle-log" id="battle-log">A wild snow monster appeared!</div>
         <div class="moves-grid" id="moves-grid"></div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-green" id="btn-use-potion" style="flex:1;">🧪 Use Potion (+35 HP)</button>
-          <button class="btn btn-slate" id="btn-run" style="flex:1;">🏃 Run Away</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-green" id="btn-use-potion" style="flex:1; font-size:0.86rem; padding:10px;">🧪 Potion (+35 HP)</button>
+          <button class="btn btn-slate" id="btn-run" style="flex:1; font-size:0.86rem; padding:10px;">🏃 Run</button>
         </div>
       </section>
 
-      <!-- SCREEN 7: STATS MODAL / VIEW -->
       <section id="screen-stats" class="screen">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2>📋 Monster Summary</h2>
-          <button class="btn btn-slate" onclick="showHub()">⬅ Back to Town</button>
+          <button class="btn btn-slate" onclick="showHub()">⬅ Map</button>
         </div>
         <div id="stats-content"></div>
       </section>
 
-      <!-- SCREEN 8: VICTORY / XBOX GIFT CARD PRIZE -->
       <section id="screen-victory" class="screen">
-        <div style="text-align:center; display:flex; flex-direction:column; gap:10px;">
-          <h1 style="font-size:2.2rem; color:var(--gold);">🏆 CHAMPION BENTLEY! 🏆</h1>
-          <p class="subtitle">You outsmarted Rival Jimmy, mastered type tactics, and won the 1st Half Championship!</p>
+        <div style="text-align:center; display:flex; flex-direction:column; gap:8px;">
+          <h1 style="font-size:1.85rem; color:var(--gold);">🏆 SUMMIT CHAMPION BENTLEY! 🏆</h1>
+          <p class="subtitle">You climbed Mount Frostpeak, beat Santa Jimmy, and won the 1st Half Championship!</p>
         </div>
 
         <div class="xbox-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div style="width:48px; height:48px; border-radius:50%; background:#fff; color:#107c10; display:flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:900;">X</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div style="width:44px; height:44px; border-radius:50%; background:#fff; color:#107c10; display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:900;">X</div>
               <div>
-                <div style="font-size:0.85rem; text-transform:uppercase; letter-spacing:1.2px; color:#bbf7d0; font-weight:700;">Official Victory Reward</div>
-                <div style="font-size:1.6rem; font-weight:900; color:#fff;">XBOX GIFT CARD</div>
+                <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; color:#bbf7d0; font-weight:700;">Official Victory Reward</div>
+                <div style="font-size:1.4rem; font-weight:900; color:#fff;">XBOX GIFT CARD</div>
               </div>
             </div>
-            <div style="font-size:1.5rem; font-weight:900; background:rgba(0,0,0,0.3); padding:8px 16px; border-radius:12px; color:#bbf7d0;">
-              🎮 PRIZE UNLOCKED!
+            <div style="font-size:1rem; font-weight:900; background:rgba(0,0,0,0.3); padding:6px 12px; border-radius:10px; color:#bbf7d0;">
+              🎮 UNLOCKED!
             </div>
           </div>
 
-          <div class="code-box" id="gift-code-display">ASK-FOR-YOUR-REAL-CODE</div>
+          <div class="code-box" id="gift-code-display">YOUR-XBOX-GIFT-CARD-UNLOCKED!</div>
 
           <div class="xbox-note">
             📝 Note: Save it for GTA 6 Online!
           </div>
         </div>
 
-        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn btn-slate" onclick="showHub()">Keep Exploring Town</button>
-          <button class="btn btn-gold" onclick="location.reload()">Play Again</button>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-slate" style="flex:1;" onclick="showHub()">Mountain Map</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="location.reload()">Play Again</button>
         </div>
       </section>
     </main>
@@ -634,17 +696,62 @@
   </div>
 
   <script>
-    // =========================================================================
-    // PARENT CONFIG: Replace this string with the real Xbox Gift Card code
-    // before giving the file to Bentley, or leave as-is to hand it to him!
-    // =========================================================================
     const GIFT_CARD_CODE = "YOUR-XBOX-GIFT-CARD-UNLOCKED!";
 
-    // Simple Web Audio SFX (zero external files)
+    (function initSnow() {
+      const layer = document.getElementById('snow-layer');
+      for (let i = 0; i < 28; i++) {
+        const f = document.createElement('div');
+        f.className = 'flake';
+        f.textContent = i % 3 === 0 ? '❄' : '•';
+        f.style.left = Math.random() * 100 + 'vw';
+        f.style.fontSize = (8 + Math.random() * 10) + 'px';
+        f.style.opacity = (0.4 + Math.random() * 0.55).toFixed(2);
+        f.style.animationDuration = (5 + Math.random() * 7) + 's';
+        f.style.animationDelay = (-Math.random() * 10) + 's';
+        layer.appendChild(f);
+      }
+    })();
+
+    function bentleySVG() {
+      return `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="24" y="44" width="32" height="28" rx="8" fill="#2563eb"/>
+        <rect x="37" y="44" width="6" height="28" fill="#93c5fd"/>
+        <rect x="25" y="41" width="30" height="7" rx="3" fill="#f8fafc"/>
+        <circle cx="40" cy="28" r="15" fill="#fde2c8"/>
+        <path d="M24,26 Q25,10 40,10 Q55,10 56,26 Q49,18 40,20 Q31,18 24,26 Z" fill="#5c3a21"/>
+        <circle cx="34" cy="29" r="2.2" fill="#0f172a"/>
+        <circle cx="46" cy="29" r="2.2" fill="#0f172a"/>
+        <path d="M35,35 Q40,39 45,35" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function jimmySantaSVG() {
+      return `<svg viewBox="0 0 80 80" width="100%" height="100%">
+        <rect x="22" y="44" width="36" height="28" rx="8" fill="#dc2626"/>
+        <rect x="36" y="44" width="8" height="28" fill="#f8fafc"/>
+        <rect x="22" y="57" width="36" height="5" fill="#0f172a"/>
+        <rect x="36" y="56" width="8" height="7" rx="1" fill="#fbbf24"/>
+        <circle cx="40" cy="29" r="14" fill="#fde2c8"/>
+        <path d="M25,27 Q29,21 40,22 Q51,21 55,27" fill="#5c3a21"/>
+        <path d="M23,23 Q40,2 58,23 Z" fill="#dc2626"/>
+        <rect x="22" y="20" width="36" height="6" rx="3" fill="#f8fafc"/>
+        <circle cx="57" cy="18" r="4.5" fill="#f8fafc"/>
+        <circle cx="34" cy="30" r="2.2" fill="#0f172a"/>
+        <circle cx="46" cy="30" r="2.2" fill="#0f172a"/>
+        <path d="M35,36 Q41,39 46,35" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    document.getElementById('intro-bentley').innerHTML = bentleySVG();
+    document.getElementById('intro-jimmy').innerHTML = jimmySantaSVG();
+    document.getElementById('map-bentley').innerHTML = bentleySVG();
+    document.getElementById('map-jimmy').innerHTML = jimmySantaSVG();
+
     let soundOn = true;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     let ctx = null;
-    function beep(freq = 440, dur = 0.09, type = 'square', vol = 0.06) {
+    function beep(freq = 440, dur = 0.09, type = 'square', vol = 0.05) {
       if (!soundOn) return;
       try {
         if (!ctx) ctx = new AudioCtx();
@@ -660,10 +767,18 @@
       } catch {}
     }
 
-    // SVG Monster Art
+    function showModal(title, body) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+    document.getElementById('modal-close').onclick = () => {
+      document.getElementById('modal-overlay').classList.remove('open');
+    };
+
     function monsterSVG(kind, color1, color2) {
       if (kind === 'pyrolynx') {
-        return `<svg viewBox="0 0 100 100" width="96" height="96">
+        return `<svg viewBox="0 0 100 100">
           <polygon points="20,30 35,8 45,28" fill="${color1}"/>
           <polygon points="80,30 65,8 55,28" fill="${color1}"/>
           <circle cx="50" cy="54" r="30" fill="${color1}"/>
@@ -675,7 +790,7 @@
         </svg>`;
       }
       if (kind === 'aquafin') {
-        return `<svg viewBox="0 0 100 100" width="96" height="96">
+        return `<svg viewBox="0 0 100 100">
           <path d="M50,10 Q64,25 50,35 Q36,25 50,10" fill="${color2}"/>
           <ellipse cx="50" cy="56" rx="32" ry="26" fill="${color1}"/>
           <path d="M12,48 Q4,36 18,40 M10,56 Q2,56 16,60" stroke="${color2}" stroke-width="5" stroke-linecap="round"/>
@@ -686,7 +801,7 @@
         </svg>`;
       }
       if (kind === 'voltfern') {
-        return `<svg viewBox="0 0 100 100" width="96" height="96">
+        return `<svg viewBox="0 0 100 100">
           <path d="M50,8 Q70,18 55,32 Q35,20 50,8" fill="#4ade80"/>
           <circle cx="50" cy="56" r="29" fill="${color1}"/>
           <polygon points="24,35 16,18 36,28" fill="${color2}"/>
@@ -696,8 +811,7 @@
           <polygon points="48,60 54,60 49,68 55,68 46,78" fill="#fde047"/>
         </svg>`;
       }
-      // Wild monster generic cute/fierce shape
-      return `<svg viewBox="0 0 100 100" width="96" height="96">
+      return `<svg viewBox="0 0 100 100">
         <rect x="22" y="28" width="56" height="50" rx="22" fill="${color1}"/>
         <polygon points="26,32 34,14 44,30" fill="${color2}"/>
         <polygon points="74,32 66,14 56,30" fill="${color2}"/>
@@ -707,7 +821,6 @@
       </svg>`;
     }
 
-    // Type Effectiveness Chart
     const EFFECTIVENESS = {
       fire:     { grass: 2.0, ice: 2.0, water: 0.5, fire: 0.5 },
       water:    { fire: 2.0, ground: 2.0, grass: 0.5, water: 0.5 },
@@ -717,12 +830,10 @@
       ground:   { fire: 2.0, electric: 2.0, grass: 0.5 },
       normal:   {}
     };
-
     function getMultiplier(moveType, targetType) {
       return (EFFECTIVENESS[moveType] && EFFECTIVENESS[moveType][targetType]) || 1.0;
     }
 
-    // Starters & Secret Library Moves
     const STARTERS = {
       pyrolynx: {
         id: 'pyrolynx', name: 'Pyrolynx', type: 'fire',
@@ -732,9 +843,9 @@
         moves: [
           { name: 'Scratch', type: 'normal', power: 16, desc: 'Reliable claw strike.' },
           { name: 'Ember Burst', type: 'fire', power: 22, desc: 'Fire attack. Strong vs Grass.' },
-          { name: 'Focus Roar', type: 'normal', power: 0, buffAtk: 4, desc: 'Boosts your Attack for this battle.' }
+          { name: 'Focus Roar', type: 'normal', power: 0, buffAtk: 4, desc: 'Boosts Attack for this battle.' }
         ],
-        secretMove: { name: 'Volt Claw', type: 'electric', power: 34, desc: 'Secret Library Move! Super Effective vs Water!' },
+        secretMove: { name: 'Volt Claw', type: 'electric', power: 34, desc: 'Secret Library Move! 2x vs Water!' },
         counterStarter: 'aquafin',
         libraryClue: 'Water puts out Fire... unless you strike it with pure Lightning!'
       },
@@ -748,7 +859,7 @@
           { name: 'Aqua Jet', type: 'water', power: 22, desc: 'Water attack. Strong vs Fire.' },
           { name: 'Shell Guard', type: 'normal', power: 0, buffDef: 4, desc: 'Boosts Defense for this battle.' }
         ],
-        secretMove: { name: 'Frost Fang', type: 'ice', power: 34, desc: 'Secret Library Move! Super Effective vs Grass!' },
+        secretMove: { name: 'Frost Fang', type: 'ice', power: 34, desc: 'Secret Library Move! 2x vs Grass!' },
         counterStarter: 'voltfern',
         libraryClue: 'Grass absorbs Water... unless you freeze its leaves solid with Ice!'
       },
@@ -760,22 +871,21 @@
         moves: [
           { name: 'Quick Bite', type: 'normal', power: 16, desc: 'Fast physical bite.' },
           { name: 'Razor Leaf', type: 'grass', power: 22, desc: 'Grass attack. Strong vs Water.' },
-          { name: 'Sun Charge', type: 'normal', power: 0, buffAtk: 4, desc: 'Boosts your Attack for this battle.' }
+          { name: 'Sun Charge', type: 'normal', power: 0, buffAtk: 4, desc: 'Boosts Attack for this battle.' }
         ],
-        secretMove: { name: 'Quake Stomp', type: 'ground', power: 34, desc: 'Secret Library Move! Super Effective vs Fire!' },
+        secretMove: { name: 'Quake Stomp', type: 'ground', power: 34, desc: 'Secret Library Move! 2x vs Fire!' },
         counterStarter: 'pyrolynx',
         libraryClue: 'Fire burns Grass... unless you bury the flames under Earth & Rock!'
       }
     };
 
     const WILD_POOL = [
-      { name: 'Pebblet', type: 'normal', lvl: 5, hp: 34, atk: 10, def: 8, xp: 24, coins: 12, c1: '#64748b', c2: '#94a3b8' },
-      { name: 'Sparkrat', type: 'electric', lvl: 6, hp: 38, atk: 12, def: 9, xp: 30, coins: 15, c1: '#eab308', c2: '#fde047' },
-      { name: 'Mudcub', type: 'ground', lvl: 7, hp: 46, atk: 13, def: 11, xp: 38, coins: 18, c1: '#a16207', c2: '#ca8a04' },
-      { name: 'Frostpup', type: 'ice', lvl: 8, hp: 52, atk: 15, def: 12, xp: 46, coins: 22, c1: '#38bdf8', c2: '#bae6fd' }
+      { name: 'Snowpuff', type: 'normal', lvl: 5, hp: 34, atk: 10, def: 8, xp: 24, coins: 12, c1: '#cbd5e1', c2: '#94a3b8' },
+      { name: 'Sparkhare', type: 'electric', lvl: 6, hp: 38, atk: 12, def: 9, xp: 30, coins: 15, c1: '#eab308', c2: '#fde047' },
+      { name: 'Cragcub', type: 'ground', lvl: 7, hp: 46, atk: 13, def: 11, xp: 38, coins: 18, c1: '#a16207', c2: '#ca8a04' },
+      { name: 'Glacierpup', type: 'ice', lvl: 8, hp: 52, atk: 15, def: 12, xp: 46, coins: 22, c1: '#38bdf8', c2: '#bae6fd' }
     ];
 
-    // Game State
     const state = {
       starterId: null,
       level: 5,
@@ -795,16 +905,6 @@
       battle: null
     };
 
-    function showModal(title, body) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').textContent = body;
-      document.getElementById('modal-overlay').classList.add('open');
-    }
-    document.getElementById('modal-close').onclick = () => {
-      document.getElementById('modal-overlay').classList.remove('open');
-    };
-
-    // Screen Navigation
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
@@ -815,19 +915,17 @@
       if (!state.starterId) { hud.style.display = 'none'; return; }
       hud.style.display = 'flex';
       const s = STARTERS[state.starterId];
-      document.getElementById('hud-mon').textContent = `🐾 ${s.name} (${state.hp}/${state.maxHp} HP)`;
-      document.getElementById('hud-lvl').textContent = `⭐ Lv. ${state.level}`;
-      document.getElementById('hud-potions').textContent = `🧪 Potions: ${state.potions}`;
+      document.getElementById('hud-mon').textContent = `🐾 ${s.name} ${state.hp}/${state.maxHp}`;
+      document.getElementById('hud-lvl').textContent = `⭐ Lv.${state.level}`;
+      document.getElementById('hud-potions').textContent = `🧪 ${state.potions}`;
       document.getElementById('hud-coins').textContent = `🪙 ${state.coins}`;
     }
 
-    // Intro -> Starter Select
     document.getElementById('btn-start').onclick = () => {
       beep(520, 0.08);
       renderStarters();
       showScreen('screen-starter');
     };
-
     document.getElementById('sound-toggle').onclick = () => {
       soundOn = !soundOn;
       document.getElementById('sound-toggle').textContent = soundOn ? '🔊 SFX' : '🔇 Muted';
@@ -846,7 +944,7 @@
           </div>
           <div class="sprite-box bob">${monsterSVG(st.id, st.color1, st.color2)}</div>
           <p class="subtitle">${st.desc}</p>
-          <div style="font-size:0.85rem; color:var(--muted);">HP: ${st.baseHp} | ATK: ${st.baseAtk} | DEF: ${st.baseDef}</div>
+          <div style="font-size:0.82rem; color:var(--muted);">HP: ${st.baseHp} | ATK: ${st.baseAtk} | DEF: ${st.baseDef}</div>
           <button class="btn btn-gold" style="margin-top:auto;">Choose ${st.name}</button>
         `;
         card.onclick = () => pickStarter(st.id);
@@ -874,25 +972,39 @@
       const st = STARTERS[state.starterId];
       const rivalMon = STARTERS[st.counterStarter];
       document.getElementById('hub-greeting').innerHTML =
-        `Your <strong>${st.name}</strong> vs Jimmy's <strong>${rivalMon.name}</strong> (${rivalMon.type.toUpperCase()}). Prepare wisely!`;
+        `Your <strong>${st.name}</strong> vs Santa Jimmy's <strong>${rivalMon.name}</strong> (${rivalMon.type.toUpperCase()})`;
 
-      // Quest Tracker
       const q1 = state.level >= 8;
       const q2 = state.librarySolved;
       const q3 = state.dojoSolved;
-      document.getElementById('quest-tracker').innerHTML = `
-        <div style="font-weight:800; color:var(--accent); font-size:0.9rem; letter-spacing:0.5px;">MISSION CHECKLIST TO BEAT RIVAL JIMMY:</div>
-        <div class="quest-step ${q1 ? 'done' : 'ready'}">${q1 ? '✅' : '⬜'} Train in Tall Grass to Level 8+ (Current: Lv. ${state.level})</div>
-        <div class="quest-step ${q2 ? 'done' : 'ready'}">${q2 ? '✅' : '⬜'} Visit the Grand Library &amp; solve the puzzle to learn <strong>${st.secretMove.name}</strong></div>
-        <div class="quest-step ${q3 ? 'done' : ''}">${q3 ? '✅' : '⬜'} (Recommended) Pass the Dojo Strategy Challenge for a Focus Band (+20% DMG)</div>
-      `;
 
-      document.getElementById('lib-badge').textContent = state.librarySolved ? 'SOLVED ✓' : 'PUZZLE';
-      document.getElementById('dojo-badge').textContent = state.dojoSolved ? 'CLEARED ✓' : 'CHALLENGE';
+      const bAvatar = document.getElementById('map-bentley');
+      if (state.rivalBeaten) {
+        bAvatar.style.left = '34%'; bAvatar.style.top = '15%';
+      } else if (q3) {
+        bAvatar.style.left = '52%'; bAvatar.style.top = '34%';
+      } else if (q2) {
+        bAvatar.style.left = '18%'; bAvatar.style.top = '52%';
+      } else if (q1) {
+        bAvatar.style.left = '54%'; bAvatar.style.top = '70%';
+      } else {
+        bAvatar.style.left = '16%'; bAvatar.style.top = '88%';
+      }
+
+      document.getElementById('loc-wild').classList.toggle('done', q1);
+      document.getElementById('loc-library').classList.toggle('done', q2);
+      document.getElementById('loc-dojo').classList.toggle('done', q3);
+      document.getElementById('lib-sub').textContent = q2 ? `Learned ${st.secretMove.name} ✓` : 'Secret Move Puzzle';
+      document.getElementById('dojo-sub').textContent = q3 ? 'Focus Band + Shop ✓' : '+20% Band & Potions';
+
+      document.getElementById('quest-tracker').innerHTML = `
+        <div class="quest-step ${q1 ? 'done' : 'ready'}">${q1 ? '✅' : '⬜'} Climb to Snowy Grass: Reach Lv. 8+ (Now Lv. ${state.level})</div>
+        <div class="quest-step ${q2 ? 'done' : 'ready'}">${q2 ? '✅' : '⬜'} Frosty Library: Unlock <strong>${st.secretMove.name}</strong></div>
+        <div class="quest-step ${q3 ? 'done' : ''}">${q3 ? '✅' : '⬜'} Snow Dojo: Win Focus Band (+20% DMG)</div>
+      `;
       showScreen('screen-hub');
     }
 
-    // Hub Actions
     document.getElementById('loc-wild').onclick = () => startWildBattle();
     document.getElementById('loc-library').onclick = () => openLibrary();
     document.getElementById('loc-dojo').onclick = () => openDojo();
@@ -902,24 +1014,24 @@
       updateHUD();
       const st = STARTERS[state.starterId];
       const rivalMon = STARTERS[st.counterStarter];
-      showModal('💖 Healing Center', `${st.name} is fully healed (${state.hp}/${state.maxHp} HP)!\n\nTip: Jimmy's ${rivalMon.name} is Level 10 and resists your normal ${st.type.toUpperCase()} moves. Visit the Grand Library to unlock ${st.secretMove.name}!`);
+      showModal('⛺ Base Camp Cabin', `${st.name} warmed up by the fire and healed to ${state.hp}/${state.maxHp} HP!\n\nTip: Santa Jimmy's ${rivalMon.name} is Level 10 at the summit and resists ${st.type.toUpperCase()} moves. Solve the Frosty Library puzzle to learn ${st.secretMove.name}!`);
     };
     document.getElementById('btn-inspect-mon').onclick = () => openStats();
-    document.getElementById('btn-challenge-rival').onclick = () => startRivalBattle();
+    document.getElementById('loc-boss').onclick = () => startRivalBattle();
 
     function openStats() {
       const st = STARTERS[state.starterId];
       document.getElementById('stats-content').innerHTML = `
         <div class="card">
-          <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap;">
+          <div style="display:flex; gap:14px; align-items:center;">
             <div class="sprite-box">${monsterSVG(st.id, st.color1, st.color2)}</div>
-            <div style="flex:1; min-width:220px;">
-              <h3>${st.name} — Level ${state.level} <span class="type-badge type-${st.type}">${st.type}</span></h3>
-              <p class="subtitle" style="margin-top:4px;">XP: ${state.xp} / ${state.xpNext} | HP: ${state.hp} / ${state.maxHp}</p>
-              <p class="subtitle">ATK: ${state.atk} | DEF: ${state.def} ${state.focusBand ? '| 🥋 Focus Band (+20% DMG)' : ''}</p>
+            <div style="flex:1;">
+              <h3>${st.name} — Lv. ${state.level} <span class="type-badge type-${st.type}">${st.type}</span></h3>
+              <p class="subtitle">XP: ${state.xp}/${state.xpNext} | HP: ${state.hp}/${state.maxHp}</p>
+              <p class="subtitle">ATK: ${state.atk} | DEF: ${state.def} ${state.focusBand ? '| 🥋 +20% DMG' : ''}</p>
             </div>
           </div>
-          <h4 style="margin-top:8px;">Known Moves (${state.moves.length}/4):</h4>
+          <h4>Moves (${state.moves.length}/4):</h4>
           <div class="moves-grid">
             ${state.moves.map(m => `
               <div class="move-btn" style="cursor:default;">
@@ -933,9 +1045,6 @@
       showScreen('screen-stats');
     }
 
-    // =========================================================================
-    // LIBRARY PUZZLE (2-step logic & type-cipher)
-    // =========================================================================
     let libStep = 1;
     function openLibrary() {
       libStep = 1;
@@ -952,8 +1061,8 @@
         box.innerHTML = `
           <div class="puzzle-box">
             <h3>📖 Ancient Tome Already Decoded!</h3>
-            <p class="subtitle">Your <strong>${st.name}</strong> has already mastered <strong>${st.secretMove.name}</strong> (${st.secretMove.type.toUpperCase()}).</p>
-            <p class="subtitle">Use it against Jimmy's <strong>${rivalMon.name}</strong> for 2x Super Effective damage!</p>
+            <p class="subtitle">Your <strong>${st.name}</strong> already knows <strong>${st.secretMove.name}</strong> (${st.secretMove.type.toUpperCase()}).</p>
+            <p class="subtitle">Use it at the Summit against Santa Jimmy's <strong>${rivalMon.name}</strong> for 2x damage!</p>
           </div>`;
         return;
       }
@@ -962,10 +1071,10 @@
         box.innerHTML = `
           <div class="puzzle-box">
             <div class="type-badge type-electric">STEP 1 OF 2: THE TYPE CIPHER</div>
-            <h3>Librarian Maya's Riddle</h3>
-            <p>"Welcome, Bentley! You're trying to beat Jimmy's <strong>${rivalMon.name}</strong> (${rivalMon.type.toUpperCase()} type). Your ${st.type.toUpperCase()} attacks only deal <strong>0.5x damage</strong> to it!"</p>
-            <p style="color:var(--gold); font-weight:600;">"To unlock the secret shelf, decode the ancient rule: ${st.libraryClue}"</p>
-            <p>Which hidden move type should you research to deal <strong>2x Super Effective</strong> damage to Jimmy's ${rivalMon.name}?</p>
+            <h3>Librarian Maya's Clue</h3>
+            <p>"Santa Jimmy's <strong>${rivalMon.name}</strong> (${rivalMon.type.toUpperCase()}) resists your ${st.type.toUpperCase()} attacks!"</p>
+            <p style="color:var(--gold); font-weight:600;">"Decode the rule: ${st.libraryClue}"</p>
+            <p>Which move type deals <strong>2x Super Effective</strong> damage to Jimmy's ${rivalMon.name}?</p>
             <div class="choice-list">
               <button class="choice-btn" onclick="checkLibStep1('${st.secretMove.type === 'electric' ? 'electric' : 'wrong1'}')">⚡ Electric — Shocking currents overload Water!</button>
               <button class="choice-btn" onclick="checkLibStep1('${st.secretMove.type === 'ice' ? 'ice' : 'wrong2'}')">❄️ Ice — Freezing frost shatters Grass!</button>
@@ -973,16 +1082,15 @@
             </div>
             <div id="lib-feedback" style="color:var(--red); font-weight:600;"></div>
           </div>`;
-      } else if (libStep === 2) {
+      } else {
         box.innerHTML = `
           <div class="puzzle-box">
-            <div class="type-badge type-purple">STEP 2 OF 2: ANCIENT SEQUENCE LOCK</div>
+            <div class="type-badge type-purple">STEP 2 OF 2: ICE LOCK</div>
             <h3>Unlocking the Tome of ${st.secretMove.name}</h3>
-            <p>The Tome is sealed with a 3-number pattern lock. Look at the sequence carved into the cover:</p>
-            <div style="font-size:1.5rem; font-weight:900; letter-spacing:4px; color:var(--accent); text-align:center; padding:10px; background:#1e293b; border-radius:10px;">
-              3 &nbsp;→&nbsp; 6 &nbsp;→&nbsp; 12 &nbsp;→&nbsp; 24 &nbsp;→&nbsp; [ ? ]
+            <p>Crack the 3-digit sequence carved into the frozen cover:</p>
+            <div style="font-size:1.35rem; font-weight:900; letter-spacing:3px; color:var(--accent); text-align:center; padding:10px; background:#1e293b; border-radius:10px;">
+              3 → 6 → 12 → 24 → [ ? ]
             </div>
-            <p class="subtitle">Each power level doubles the last. Enter the missing number to open the Tome:</p>
             <div class="choice-list">
               <button class="choice-btn" onclick="checkLibStep2(36)">36</button>
               <button class="choice-btn" onclick="checkLibStep2(48)">48</button>
@@ -1001,7 +1109,7 @@
         renderLibrary();
       } else {
         beep(200, 0.15, 'sawtooth');
-        document.getElementById('lib-feedback').textContent = `Not quite! Re-read the clue: "${st.libraryClue}"`;
+        document.getElementById('lib-feedback').textContent = `Not quite! Clue: "${st.libraryClue}"`;
       }
     };
 
@@ -1014,9 +1122,9 @@
         document.getElementById('library-content').innerHTML = `
           <div class="puzzle-box" style="border-color:var(--green);">
             <h3 style="color:var(--green);">✨ SECRET MOVE LEARNED: ${st.secretMove.name}!</h3>
-            <p>${st.name} studied the Ancient Tome and realized it can channel <strong>${st.secretMove.type.toUpperCase()}</strong> energy!</p>
+            <p>${st.name} studied the Frosty Tome and learned to channel <strong>${st.secretMove.type.toUpperCase()}</strong> energy!</p>
             <p class="subtitle">${st.secretMove.desc}</p>
-            <button class="btn btn-gold" onclick="showHub()">Awesome! Back to Town</button>
+            <button class="btn btn-gold" onclick="showHub()">Back to Mountain Map</button>
           </div>`;
       } else {
         beep(200, 0.15, 'sawtooth');
@@ -1024,9 +1132,6 @@
       }
     };
 
-    // =========================================================================
-    // DOJO & SHOP
-    // =========================================================================
     function openDojo() {
       const box = document.getElementById('dojo-content');
       box.innerHTML = `
@@ -1034,24 +1139,23 @@
           <div class="puzzle-box">
             <h3>🥋 Master Kai's Tactics Test</h3>
             ${state.dojoSolved
-              ? `<p style="color:var(--green); font-weight:700;">✅ Cleared! Your monster wears the Focus Band (+20% Attack Damage).</p>`
-              : `<p>Answer this battle scenario to earn a <strong>Focus Band (+20% Damage)</strong>:</p>
-                 <p style="color:var(--gold);">"Your monster is at 18/60 HP, and Jimmy's monster is faster than you and hits for 20 damage. What is the smartest move?"</p>
+              ? `<p style="color:var(--green); font-weight:700;">✅ Cleared! Your monster wears the Focus Band (+20% Attack).</p>`
+              : `<p>Answer this to win a <strong>Focus Band (+20% Damage)</strong>:</p>
+                 <p style="color:var(--gold);">"Your monster has 18/60 HP, and Santa Jimmy's monster is faster and hits for 20 damage. What is the smartest move?"</p>
                  <div class="choice-list">
                    <button class="choice-btn" onclick="checkDojo('attack')">Attack anyway and hope for a miracle</button>
-                   <button class="choice-btn" onclick="checkDojo('potion')">Use a Potion (+35 HP) to survive the hit, then counter-attack!</button>
-                   <button class="choice-btn" onclick="checkDojo('run')">Try to run from a Champion battle</button>
+                   <button class="choice-btn" onclick="checkDojo('potion')">Use a Potion (+35 HP) to survive, then counter-attack!</button>
+                   <button class="choice-btn" onclick="checkDojo('run')">Try to run from the Summit Battle</button>
                  </div>
                  <div id="dojo-feedback" style="color:var(--red); font-weight:600;"></div>`
             }
           </div>
 
           <div class="card">
-            <h3>🧪 Supply Shop</h3>
-            <p class="subtitle">Stock up before facing Jimmy! You have <strong>${state.coins} Coins</strong>.</p>
-            <p>Current Potions: <strong>${state.potions}</strong> (Heals +35 HP)</p>
+            <h3>🧪 Mountain Supply Shop</h3>
+            <p class="subtitle">Coins: <strong>${state.coins}</strong> | Potions: <strong>${state.potions}</strong></p>
             <button class="btn btn-green" onclick="buyPotion()" ${state.coins < 15 ? 'disabled' : ''}>
-              Buy Potion (15 Coins)
+              Buy Potion (+35 HP) — 15 Coins
             </button>
           </div>
         </div>`;
@@ -1080,9 +1184,6 @@
       }
     };
 
-    // =========================================================================
-    // BATTLE SYSTEM
-    // =========================================================================
     function startWildBattle() {
       const idx = Math.min(WILD_POOL.length - 1, Math.floor(Math.random() * Math.min(WILD_POOL.length, Math.max(2, state.level - 3))));
       const tmpl = WILD_POOL[idx];
@@ -1106,7 +1207,7 @@
         buffDef: 0,
         busy: false
       };
-      setupBattleUI(`Wild ${tmpl.name} appeared!`);
+      setupBattleUI(`Wild ${tmpl.name} jumped out of the snowy grass!`);
     }
 
     function startRivalBattle() {
@@ -1125,7 +1226,7 @@
         enemyMoves: [
           { name: rival.moves[1].name, type: rival.type, power: 26 },
           { name: rival.moves[0].name, type: 'normal', power: 18 },
-          { name: 'Rival Crush', type: rival.type, power: 30 }
+          { name: 'Santa Slam', type: rival.type, power: 30 }
         ],
         rewardXp: 100,
         rewardCoins: 100,
@@ -1133,23 +1234,25 @@
         buffDef: 0,
         busy: false
       };
-      setupBattleUI(`Rival Jimmy: "Think you can beat my ${rival.name}, Bentley? Let's go!"`);
+      setupBattleUI(`Santa Jimmy: "Ho ho NO, Bentley! My ${rival.name} rules this mountain!"`);
     }
 
     function setupBattleUI(introText) {
       const st = STARTERS[state.starterId];
       const b = state.battle;
-      document.getElementById('battle-title').textContent = b.isRival ? '🏆 CHAMPIONSHIP: VS RIVAL JIMMY' : '🌲 Wild Encounter';
-      document.getElementById('battle-tag').textContent = b.isRival ? 'BOSS' : 'WILD';
-      document.getElementById('battle-tag').className = `type-badge ${b.isRival ? 'type-fire' : 'type-grass'}`;
+      document.getElementById('battle-title').textContent = b.isRival ? '🎅 SUMMIT: VS SANTA JIMMY' : '❄️ Snowy Tall Grass';
+      document.getElementById('battle-tag').textContent = b.isRival ? 'SUMMIT BOSS' : 'WILD';
+      document.getElementById('battle-tag').className = `type-badge ${b.isRival ? 'type-fire' : 'type-ice'}`;
 
       document.getElementById('p-name').textContent = st.name;
-      document.getElementById('p-lvl').textContent = `Lv. ${state.level}`;
+      document.getElementById('p-lvl').textContent = `Lv.${state.level}`;
       document.getElementById('p-sprite').innerHTML = monsterSVG(st.id, st.color1, st.color2);
+      document.getElementById('p-trainer').innerHTML = bentleySVG();
 
       document.getElementById('e-name').textContent = b.enemyName;
-      document.getElementById('e-lvl').textContent = `Lv. ${b.enemyLvl}`;
+      document.getElementById('e-lvl').textContent = `Lv.${b.enemyLvl}`;
       document.getElementById('e-sprite').innerHTML = b.enemySvg;
+      document.getElementById('e-trainer').innerHTML = b.isRival ? jimmySantaSVG() : '';
 
       document.getElementById('btn-run').style.display = b.isRival ? 'none' : 'inline-flex';
       document.getElementById('battle-log').textContent = introText;
@@ -1173,7 +1276,7 @@
       document.getElementById('e-hp-text').textContent = `HP: ${b.enemyHp} / ${b.enemyMaxHp}`;
 
       const potBtn = document.getElementById('btn-use-potion');
-      potBtn.textContent = `🧪 Use Potion (${state.potions} left, +35 HP)`;
+      potBtn.textContent = `🧪 Potion (${state.potions} left)`;
       potBtn.disabled = state.potions <= 0 || state.hp >= state.maxHp || b.busy;
 
       const movesGrid = document.getElementById('moves-grid');
@@ -1192,10 +1295,7 @@
       updateHUD();
     }
 
-    function logBattle(msg) {
-      const el = document.getElementById('battle-log');
-      el.innerHTML = msg;
-    }
+    function logBattle(msg) { document.getElementById('battle-log').innerHTML = msg; }
 
     function playerTurn(moveIdx) {
       const b = state.battle;
@@ -1222,16 +1322,13 @@
         document.getElementById('e-sprite').classList.add('shake');
         setTimeout(() => document.getElementById('e-sprite').classList.remove('shake'), 350);
 
-        let effText = mult > 1 ? ' <strong style="color:var(--gold)">It\'s SUPER EFFECTIVE!</strong>' : mult < 1 ? ' <span style="color:var(--muted)">Not very effective...</span>' : '';
+        let effText = mult > 1 ? ' <strong style="color:var(--gold)">SUPER EFFECTIVE!</strong>' : mult < 1 ? ' <span style="color:var(--muted)">Not very effective...</span>' : '';
         logBattle(`${st.name} used <strong>${m.name}</strong> for <strong>${dmg}</strong> damage!${effText}`);
       }
 
       renderBattleState();
-      if (b.enemyHp <= 0) {
-        setTimeout(handleWin, 800);
-      } else {
-        setTimeout(enemyTurn, 850);
-      }
+      if (b.enemyHp <= 0) setTimeout(handleWin, 800);
+      else setTimeout(enemyTurn, 850);
     }
 
     document.getElementById('btn-use-potion').onclick = () => {
@@ -1267,7 +1364,7 @@
       document.getElementById('p-sprite').classList.add('shake');
       setTimeout(() => document.getElementById('p-sprite').classList.remove('shake'), 350);
 
-      let effText = mult > 1 ? ' <strong style="color:var(--red)">It\'s SUPER EFFECTIVE!</strong>' : '';
+      let effText = mult > 1 ? ' <strong style="color:var(--red)">SUPER EFFECTIVE!</strong>' : '';
       logBattle(`${b.enemyName} used <strong>${em.name}</strong> for <strong>${dmg}</strong> damage!${effText}`);
 
       if (state.hp <= 0) {
@@ -1292,7 +1389,7 @@
 
       state.xp += b.rewardXp;
       state.coins += b.rewardCoins;
-      let msg = `🎉 Defeated ${b.enemyName}! Earned +${b.rewardXp} XP and +${b.rewardCoins} Coins!`;
+      let msg = `🎉 Defeated ${b.enemyName}! +${b.rewardXp} XP, +${b.rewardCoins} Coins!`;
       while (state.xp >= state.xpNext) {
         state.xp -= state.xpNext;
         state.level += 1;
@@ -1301,13 +1398,13 @@
         state.hp = state.maxHp;
         state.atk += 3;
         state.def += 2;
-        msg += ` ⭐ LEVEL UP! Now Lv. ${state.level}!`;
+        msg += ` ⭐ LEVEL UP! Lv.${state.level}!`;
         beep(920, 0.18, 'triangle');
       }
       logBattle(msg);
       state.battle = null;
       updateHUD();
-      setTimeout(showHub, 1200);
+      setTimeout(showHub, 1150);
     }
 
     function handleLoss() {
@@ -1316,9 +1413,9 @@
       state.battle = null;
       const st = STARTERS[state.starterId];
       if (wasRival) {
-        showModal('😵 Knocked Out!', `Jimmy's monster knocked out ${st.name}! You healed back to full HP.\n\nHint: Train to Level 8+ in the Tall Grass, and make sure you've solved the Grand Library puzzle to learn ${st.secretMove.name}!`);
+        showModal('😵 Knocked Out!', `Santa Jimmy knocked out ${st.name}!\n\nYou recovered at Base Camp. Train to Lv. 8+ in the Snowy Tall Grass and solve the Frosty Library puzzle to learn ${st.secretMove.name}!`);
       } else {
-        showModal('😵 Fainted!', `${st.name} fainted! You rushed back to the Healing Center and recovered full HP.`);
+        showModal('😵 Fainted!', `${st.name} fainted! You slid back down to Base Camp and healed to full HP.`);
       }
       showHub();
     }
