@@ -1266,7 +1266,7 @@ function* takeTurn(B, act) {
 function rivalTeam(S, final) {
   const ace = STARTERS[S.starter].rival;
   if (!final) return [makeFighter(ace, 5, { moves: ['bump', 'bump', 'fluff'], bulk: 1.35, boost: 1.25 })];
-  return [makeFighter('jinglebuck', 13, { bulk: 1.3 }), makeFighter(ace, 15, { moves: ACE_MOVES[ace], big: ACE_MOVES[ace][2], bulk: 2.2, armor: 0.55 })];
+  return [makeFighter(ace, 15, { moves: ACE_MOVES[ace], big: ACE_MOVES[ace][2], bulk: 2.2, armor: 0.55 })];
 }
 
 /* add XP one level at a time so the screen can celebrate each one */
@@ -1530,7 +1530,7 @@ place('library', null, [
   { kind: 'npc', id: 'maya', look: 'maya', x: 10, y: 8, dir: 'left', talk: 'maya' },
   { kind: 'furn', art: 'table', x: 9, y: 9, w: 2, talk: 'maya' },
   { kind: 'tome', id: 'tome', x: 6, y: 3, talk: 'tome' },
-  { kind: 'candle', x: 5, y: 3 }, { kind: 'candle', x: 7, y: 3 }, { kind: 'candle', x: 0, y: 4 }, { kind: 'candle', x: 12, y: 4 }, { kind: 'candle', x: 4, y: 10 }, { kind: 'candle', x: 12, y: 10 },
+  { kind: 'candle', x: 5, y: 3 }, { kind: 'candle', x: 7, y: 3 }, { kind: 'candle', x: 0, y: 4 }, { kind: 'candle', x: 12, y: 4 }, { kind: 'candle', x: 0, y: 10 }, { kind: 'candle', x: 12, y: 10 },
   { kind: 'wall', art: 'window', x: 5, y: 1 }, { kind: 'wall', art: 'window', x: 7, y: 1 },
 ]);
 place('dojo', null, [
@@ -2532,7 +2532,8 @@ async function battle(o) {
   if (!T) { BT.foe.show = true; BT.foe.dx = -VW * 1.2; }
   mode = 'battle'; game.classList.add('fight'); bitsB.length = 0; facts.hidden = true; fmsg.hidden = false; fmsgText.textContent = ''; for (const w of ['foe', 'me']) $(w + 'plate').classList.remove('on'); fit();
   tween(260, k => { veil.k = 1 - k; veil.kind = 'fade'; }); const other = BT.boss || BT.foe; await tween(760, k => { BT.hero.dx = VW * 1.2 * (1 - k); other.dx = -VW * 1.2 * (1 - k); }, easeOut);
-  if (T) { await tell(`${T.name} wants to battle!`, 620); await tween(300, k => { BT.boss.dx = VW * 0.7 * k; }, easeIn); BT.boss.show = false; await tell(`${T.name} sent out ${B.foe.name}!`, 60); await appear('foe'); }
+  const sendOut = async () => { await tell(`${T.name} sent out ${B.foe.name}!`, 60); await appear('foe'); if (B.foe.armor) { Sound.play('ice'); await tell(`${B.foe.name} is covered in thick ice armor!`, 1000); } };
+  if (T) { await tell(`${T.name} wants to battle!`, 620); await tween(300, k => { BT.boss.dx = VW * 0.7 * k; }, easeIn); BT.boss.show = false; await sendOut(); }
   else { paintPlate('foe'); $('foeplate').classList.add('on'); await tell(`A wild ${B.foe.name} appeared!`, 520); }
   await tween(260, k => { BT.hero.dx = -VW * 0.7 * k; }, easeIn); BT.hero.show = false; await tell(`Go, ${me.name}!`, 40); await appear('me'); await wait(160);
   let end = null, next = 1;
@@ -2543,7 +2544,7 @@ async function battle(o) {
     if (!me.hp) end = 'lose';
     else if (!B.foe.hp) {
       const beat = B.foe; $('foeplate').classList.remove('on'); if (!o.noXp) await earn(beat);
-      if (next < o.team.length) { B.foe = o.team[next++]; BT.foe = actor(B.foe); await tell(`${T.name} sent out ${B.foe.name}!`, 60); await appear('foe'); if (B.foe.armor) { Sound.play('ice'); await tell(`${B.foe.name} is covered in thick ice armor!`, 1000); } }
+      if (next < o.team.length) { B.foe = o.team[next++]; BT.foe = actor(B.foe); await sendOut(); }
       else end = 'win';
     }
   }
@@ -2859,7 +2860,7 @@ async function jimmyScene() {
     await say(!F.secret ? ['HO HO HO! Not even a scratch!', `You'd need a totally different TYPE of move to crack this armor.`, `And ${m.name} can't learn one of those... can it?`] : [`Okay, that ${mv.name} thing was scary. But I still WON!`, bigHit ? `And you walked right into my ${MOVES[ACE_MOVES[STARTERS[S.starter].rival][2]].name}! Ever heard of GUARDING?` : `But my ${foe.name} is still STRONGER than ${m.name}!`], 'jimmy');
     await blackout();
     if (!S.items.potion && !S.items.mega) return say('Your bag is all out of Potions, too. The shop in Pinecrest sells more!');
-    if (F.secret && S.lvl < 14) return say(`Jimmy's ${foe.name} is level ${rivalTeam(S, true)[1].lvl}. A little more training would really help!`);
+    if (F.secret && S.lvl < 14) return say(`Jimmy's ${foe.name} is level ${rivalTeam(S, true)[0].lvl}. A little more training would really help!`);
     return;
   }
   put(P, 11, y + 9, 'up'); j.dir = 'down'; aim(); await lightsUp(); await wait(400);
