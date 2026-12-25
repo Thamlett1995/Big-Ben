@@ -1266,7 +1266,7 @@ function* takeTurn(B, act) {
 function rivalTeam(S, final) {
   const ace = STARTERS[S.starter].rival;
   if (!final) return [makeFighter(ace, 5, { moves: ['bump', 'bump', 'fluff'], bulk: 1.35, boost: 1.25 })];
-  return [makeFighter(ace, 15, { moves: ACE_MOVES[ace], big: ACE_MOVES[ace][2], bulk: 2.2, armor: 0.55 })];
+  return [makeFighter(ace, 19, { moves: ACE_MOVES[ace], big: ACE_MOVES[ace][2], bulk: 1.3, armor: 0.55 })];
 }
 
 /* add XP one level at a time so the screen can celebrate each one */
@@ -2690,7 +2690,7 @@ const STORY = {
     if (F.won) return say(['Champion.', '...That is the nicest thing I have ever said to anyone.'], 'kai');
     if (F.guard) return say(F.secret ? 'Watch for the big attack. Guard. Then strike back.' : ['Watch for the big attack. Guard. Then strike back.', 'But muscles alone will not crack ice armor. Have you tried a book?'], 'kai');
     if (S.lvl < 10) return say([`Hm. ${n} is only level ${S.lvl}.`, 'Come back at level 10. There is good training in the grass outside.'], 'kai');
-    await say([`Level ${S.lvl}. Strong enough. But can you FOCUS?`, 'I show you arrows. You copy them on your pad. Four rounds.'], 'kai');
+    await say([`Level ${S.lvl}. Strong enough. But can you FOCUS?`, 'I show you arrows. You copy them on your pad. Three rounds.', 'Take your time. If you slip, I show you the same arrows again.'], 'kai');
     for (;;) { if (await ask('Are you ready?', 'kai', ['Ready!', 'Not yet']) !== 0) return say('The mountain can wait. So can I.', 'kai'); if (await arrowTrial()) break; await say('Breathe. Then we try again.', 'kai'); }
     await say(['Good. A calm mind sees the attack before it lands.', `Now ${n} can GUARD. When something powers up, guard and laugh at it.`], 'kai');
     Object.assign(F, { guard: 1, band: 1, pass: 1 }); note('guard'); Sound.play('learn'); await say([`${n} learned to Guard!`, `Kai gave you his Headband! ${n} hits harder now.`, 'And you got the Summit Pass!']); save(); refreshGoal();
@@ -2828,17 +2828,18 @@ async function tomeScene() {
 
 /* ---- Master Kai's arrow test ---- */
 async function arrowTrial() {
-  const kai = person0('dojo', 'kai'), names = Object.keys(DIRS), pace = [560, 500, 440, 390]; let slips = 0; padTap = true;
-  const flash = (d, mine) => { const e = html('<div class="pop arrow"></div>'); e.append(pic(arrowArt(d, mine ? '#4fd07a' : '#ffcf4a'), mine ? 78 : 104)); e.style.left = '50%'; e.style.top = mine ? '78%' : '40%'; $('pops').append(e); setTimeout(() => e.remove(), 540); Sound.play('note' + names.indexOf(d)); };
+  const kai = person0('dojo', 'kai'), names = Object.keys(DIRS), pace = [1150, 1050, 950]; let slips = 0, seq = null; padTap = true;
+  const flash = (d, mine) => { const life = mine ? 540 : 820, e = html('<div class="pop arrow"></div>'); e.style.animationDuration = life + 'ms'; e.append(pic(arrowArt(d, mine ? '#4fd07a' : '#ffcf4a'), mine ? 78 : 104)); e.style.left = '50%'; e.style.top = mine ? '78%' : '40%'; $('pops').append(e); setTimeout(() => e.remove(), life); Sound.play('note' + names.indexOf(d)); };
   try {
-    for (let round = 0; round < 4;) {
-      banner(`Round ${round + 1} of 4: watch!`, 1100); await wait(1000);
-      const seq = []; while (seq.length < 3 + round) { const d = names[Math.floor(Math.random() * 4)]; if (d !== seq[seq.length - 1] || d !== seq[seq.length - 2]) seq.push(d); }
+    for (let round = 0; round < pace.length;) {
+      /* a slip replays the same arrows; a new pattern only comes after a clean round */
+      if (!seq) { seq = []; while (seq.length < 3 + round) { const d = names[Math.floor(Math.random() * 4)]; if (d !== seq[seq.length - 1]) seq.push(d); } }
+      banner(`Round ${round + 1} of ${pace.length}: watch ${seq.length} arrows!`, 1300); await wait(1200);
       for (const d of seq) { kai.dir = d; flash(d); await wait(pace[round]); } kai.dir = 'down'; await wait(160); banner('Your turn!', Infinity);
       const ok = await new Promise(done => { let i = 0; const l = { key(k) { if (k === 'B') { unlayer(l); return done(null); } if (!DIRS[k]) return; P.dir = k; flash(k, true); if (k !== seq[i]) { unlayer(l); done(false); } else if (++i === seq.length) { unlayer(l); done(true); } } }; layers.push(l); });
       bannerAt = 1; await wait(380); P.dir = 'up'; if (ok === null) return false;
-      if (ok) { Sound.play('level'); round++; for (let i = 0; i < 8; i++) sparkle(P.px + 8, P.py); await wait(620); continue; }
-      Sound.play('wrong'); if (++slips === 3) { await say('Three slips. The mind is still noisy.', 'kai'); return false; } await say(slips === 1 ? 'Not quite. Watch again.' : 'Close. One more slip and we start over.', 'kai');
+      if (ok) { Sound.play('level'); round++; seq = null; for (let i = 0; i < 8; i++) sparkle(P.px + 8, P.py); await wait(620); continue; }
+      Sound.play('wrong'); await say(++slips === 1 ? 'Not quite. Watch again. Same arrows.' : 'Breathe. Same arrows again. Take your time.', 'kai');
     }
     return true;
   } finally { padTap = false; }
