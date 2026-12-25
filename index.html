@@ -2879,7 +2879,7 @@ async function openPrize() {
     const conf = html('<canvas class="confetti"></canvas>'), disc = html('<span class="disc" style="display:flex;align-items:center;justify-content:center"></span>'), top = html('<div class="top"></div>'), box = html('<div class="xbox"></div>'); disc.append(pic(padIcon(), 33)); top.append(disc, html('<b>XBOX</b>')); box.append(top, html('<div><h2>Gift Card</h2><small>For Bentley, Champion of Frostpeak Mountain</small></div>'));
     const layer = { key(k) { if (k === 'B') close(); else if (k === 'A' && el.contains(document.activeElement)) document.activeElement.click(); else if (DIRS[k]) nudge(el, k); } };
     const close = () => { unlayer(layer); el.hidden = true; el.replaceChildren(); done(); };
-    el.replaceChildren(conf, html('<h1>YOU DID IT, BENTLEY!</h1>'), html('<p>You outsmarted Jimmy and won the grand prize:</p>'), box, html('<div class="note">Save it for GTA 6 Online!</div>'), html('<p>Take a screenshot and send it to whoever sent you this game. That\'s how you get your code!</p>'), button('Back to the mountain', 'gold', close));
+    el.replaceChildren(conf, html('<h1>YOU DID IT, BENTLEY!</h1>'), html('<p>You outsmarted Jimmy and won the grand prize:</p>'), box, html('<div class="note">Save it for GTA 6 Online!</div>'), html('<p>Take a screenshot and send it to Trevor to receive it!</p>'), button('Back to the mountain', 'gold', close));
     layers.push(layer); el.hidden = false; el.scrollTop = 0; confetti(conf);
   });
   await curtain(0, 260);
